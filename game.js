@@ -5,52 +5,74 @@ let isModelReady = false;
 let isPlaying = false;
 let playerScore = 0;
 let computerScore = 0;
-const batmanImage = new Image();
-batmanImage.src = 'data:image/svg+xml;base64,' + btoa(`
+const lionImage = new Image();
+lionImage.src = 'data:image/svg+xml;base64,' + btoa(`
 <svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
-  <!-- Batman Mask -->
-  <!-- Head/Cowl base -->
-  <ellipse cx="100" cy="110" rx="85" ry="95" fill="#2C2C2C"/>
+  <!-- Lion Face -->
+  <!-- Mane (outer) -->
+  <circle cx="100" cy="100" r="95" fill="#D2691E"/>
   
-  <!-- Bat ears -->
-  <polygon points="40,70 55,30 65,75" fill="#1A1A1A"/>
-  <polygon points="160,70 145,30 135,75" fill="#1A1A1A"/>
+  <!-- Mane details (spiky hair effect) -->
+  <circle cx="50" cy="60" r="18" fill="#CD853F"/>
+  <circle cx="80" cy="45" r="16" fill="#CD853F"/>
+  <circle cx="120" cy="45" r="16" fill="#CD853F"/>
+  <circle cx="150" cy="60" r="18" fill="#CD853F"/>
+  <circle cx="165" cy="90" r="16" fill="#CD853F"/>
+  <circle cx="170" cy="120" r="16" fill="#CD853F"/>
+  <circle cx="35" cy="90" r="16" fill="#CD853F"/>
+  <circle cx="30" cy="120" r="16" fill="#CD853F"/>
+  <circle cx="45" cy="145" r="15" fill="#CD853F"/>
+  <circle cx="155" cy="145" r="15" fill="#CD853F"/>
   
-  <!-- Face opening (skin tone) -->
-  <path d="M 60 100 Q 100 90 140 100 L 140 130 Q 100 140 60 130 Z" fill="#FFD7B5"/>
+  <!-- Main face -->
+  <ellipse cx="100" cy="105" rx="65" ry="70" fill="#DEB887"/>
   
-  <!-- Eye holes (white) -->
-  <ellipse cx="75" cy="105" rx="18" ry="22" fill="#FFFFFF"/>
-  <ellipse cx="125" cy="105" rx="18" ry="22" fill="#FFFFFF"/>
+  <!-- Forehead fur pattern -->
+  <path d="M 70 75 Q 100 70 130 75" stroke="#CD853F" stroke-width="3" fill="none"/>
+  <path d="M 75 82 Q 100 78 125 82" stroke="#CD853F" stroke-width="2" fill="none"/>
   
-  <!-- Eyes (intimidating) -->
-  <ellipse cx="75" cy="107" rx="12" ry="16" fill="#000000"/>
-  <ellipse cx="125" cy="107" rx="12" ry="16" fill="#000000"/>
+  <!-- Eyes -->
+  <ellipse cx="75" cy="95" rx="15" ry="18" fill="#FFFACD"/>
+  <ellipse cx="125" cy="95" rx="15" ry="18" fill="#FFFACD"/>
+  <circle cx="75" cy="97" r="10" fill="#8B4513"/>
+  <circle cx="125" cy="97" r="10" fill="#8B4513"/>
+  <circle cx="75" cy="95" r="7" fill="#000000"/>
+  <circle cx="125" cy="95" r="7" fill="#000000"/>
+  <circle cx="77" cy="93" r="3" fill="#FFFFFF"/>
+  <circle cx="127" cy="93" r="3" fill="#FFFFFF"/>
   
-  <!-- Eye highlights -->
-  <ellipse cx="73" cy="103" rx="4" ry="5" fill="#4A90E2" opacity="0.8"/>
-  <ellipse cx="123" cy="103" rx="4" ry="5" fill="#4A90E2" opacity="0.8"/>
+  <!-- Nose -->
+  <path d="M 90 115 L 100 120 L 110 115 Q 105 110 100 108 Q 95 110 90 115 Z" fill="#8B4513"/>
+  <ellipse cx="100" cy="118" rx="6" ry="4" fill="#654321"/>
   
-  <!-- Nose bridge -->
-  <rect x="97" y="110" width="6" height="15" fill="#E6B89C"/>
+  <!-- Muzzle/Snout -->
+  <ellipse cx="100" cy="135" rx="35" ry="30" fill="#F5DEB3"/>
   
-  <!-- Mouth opening -->
-  <path d="M 80 130 Q 100 135 120 130" stroke="#8B4513" stroke-width="2" fill="none"/>
+  <!-- Mouth -->
+  <path d="M 100 120 L 100 140" stroke="#000000" stroke-width="2"/>
+  <path d="M 70 140 Q 100 148 130 140" stroke="#000000" stroke-width="2" fill="none"/>
   
-  <!-- Jaw line shadow -->
-  <ellipse cx="100" cy="135" rx="25" ry="8" fill="#D4A574" opacity="0.5"/>
+  <!-- Whisker dots -->
+  <circle cx="65" cy="125" r="2" fill="#000"/>
+  <circle cx="60" cy="130" r="2" fill="#000"/>
+  <circle cx="65" cy="135" r="2" fill="#000"/>
+  <circle cx="135" cy="125" r="2" fill="#000"/>
+  <circle cx="140" cy="130" r="2" fill="#000"/>
+  <circle cx="135" cy="135" r="2" fill="#000"/>
   
-  <!-- Cowl details -->
-  <path d="M 50 95 Q 45 110 50 125" stroke="#000000" stroke-width="2" fill="none" opacity="0.5"/>
-  <path d="M 150 95 Q 155 110 150 125" stroke="#000000" stroke-width="2" fill="none" opacity="0.5"/>
+  <!-- Whiskers -->
+  <line x1="65" y1="125" x2="30" y2="115" stroke="#000" stroke-width="1" opacity="0.6"/>
+  <line x1="60" y1="130" x2="25" y2="130" stroke="#000" stroke-width="1" opacity="0.6"/>
+  <line x1="65" y1="135" x2="30" y2="145" stroke="#000" stroke-width="1" opacity="0.6"/>
+  <line x1="135" y1="125" x2="170" y2="115" stroke="#000" stroke-width="1" opacity="0.6"/>
+  <line x1="140" y1="130" x2="175" y2="130" stroke="#000" stroke-width="1" opacity="0.6"/>
+  <line x1="135" y1="135" x2="170" y2="145" stroke="#000" stroke-width="1" opacity="0.6"/>
   
-  <!-- Neck/Cape -->
-  <rect x="75" y="170" width="50" height="30" fill="#1A1A1A"/>
-  <polygon points="75,170 50,200 75,200" fill="#000000"/>
-  <polygon points="125,170 150,200 125,200" fill="#000000"/>
-  
-  <!-- Bat symbol hint on forehead -->
-  <path d="M 100 75 L 90 85 L 95 85 L 100 80 L 105 85 L 110 85 Z" fill="#1A1A1A"/>
+  <!-- Ears -->
+  <ellipse cx="50" cy="70" rx="15" ry="20" fill="#DEB887"/>
+  <ellipse cx="150" cy="70" rx="15" ry="20" fill="#DEB887"/>
+  <ellipse cx="50" cy="73" rx="8" ry="12" fill="#CD853F"/>
+  <ellipse cx="150" cy="73" rx="8" ry="12" fill="#CD853F"/>
 </svg>
 `);
 
@@ -135,9 +157,9 @@ async function detectHands() {
         // Clear canvas
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         
-        // Draw Batman face over user's face
+        // Draw Lion face over user's face
         if (facePredictions.length > 0) {
-            drawBatmanFace(facePredictions[0]);
+            drawLionFace(facePredictions[0]);
         }
         
         if (handPredictions.length > 0) {
@@ -165,20 +187,20 @@ async function detectHands() {
     requestAnimationFrame(detectHands);
 }
 
-// Draw Batman face over user's face
-function drawBatmanFace(face) {
+// Draw Lion face over user's face
+function drawLionFace(face) {
     const start = face.topLeft;
     const end = face.bottomRight;
     const faceWidth = end[0] - start[0];
     const faceHeight = end[1] - start[1];
     
-    // Make Batman mask slightly larger than detected face
-    const batmanWidth = faceWidth * 1.6;
-    const batmanHeight = faceHeight * 1.6;
-    const batmanX = start[0] - (batmanWidth - faceWidth) / 2;
-    const batmanY = start[1] - (batmanHeight - faceHeight) / 2;
+    // Make Lion face slightly larger than detected face
+    const lionWidth = faceWidth * 1.6;
+    const lionHeight = faceHeight * 1.6;
+    const lionX = start[0] - (lionWidth - faceWidth) / 2;
+    const lionY = start[1] - (lionHeight - faceHeight) / 2;
     
-    ctx.drawImage(batmanImage, batmanX, batmanY, batmanWidth, batmanHeight);
+    ctx.drawImage(lionImage, lionX, lionY, lionWidth, lionHeight);
 }
 
 // Draw hand keypoints and connections
