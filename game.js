@@ -1,9 +1,38 @@
 // Game state
 let model = null;
+let faceModel = null;
 let isModelReady = false;
 let isPlaying = false;
 let playerScore = 0;
 let computerScore = 0;
+const monkeyImage = new Image();
+monkeyImage.src = 'data:image/svg+xml;base64,' + btoa(`
+<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+  <!-- Monkey face -->
+  <circle cx="100" cy="100" r="90" fill="#8B4513"/>
+  <!-- Face area -->
+  <ellipse cx="100" cy="110" rx="70" ry="75" fill="#D2691E"/>
+  <!-- Eyes -->
+  <ellipse cx="70" cy="90" rx="20" ry="25" fill="#FFE4B5"/>
+  <ellipse cx="130" cy="90" rx="20" ry="25" fill="#FFE4B5"/>
+  <circle cx="70" cy="95" r="10" fill="#000"/>
+  <circle cx="130" cy="95" r="10" fill="#000"/>
+  <circle cx="73" cy="92" r="4" fill="#FFF"/>
+  <circle cx="133" cy="92" r="4" fill="#FFF"/>
+  <!-- Nose -->
+  <ellipse cx="100" cy="115" rx="15" ry="12" fill="#8B4513"/>
+  <circle cx="95" cy="113" r="4" fill="#000"/>
+  <circle cx="105" cy="113" r="4" fill="#000"/>
+  <!-- Mouth -->
+  <path d="M 70 130 Q 100 145 130 130" stroke="#000" stroke-width="3" fill="none"/>
+  <ellipse cx="100" cy="140" rx="25" ry="15" fill="#FF69B4"/>
+  <!-- Ears -->
+  <circle cx="30" cy="80" r="25" fill="#8B4513"/>
+  <circle cx="170" cy="80" r="25" fill="#8B4513"/>
+  <circle cx="30" cy="80" r="15" fill="#FFE4B5"/>
+  <circle cx="170" cy="80" r="15" fill="#FFE4B5"/>
+</svg>
+`);
 
 // DOM elements
 const webcam = document.getElementById('webcam');
@@ -49,10 +78,13 @@ async function init() {
             };
         });
 
-        detectionStatus.textContent = 'Loading AI model...';
+        detectionStatus.textContent = 'Loading AI models...';
         
-        // Load HandPose model
-        model = await handpose.load();
+        // Load HandPose and BlazeFace models
+        [model, faceModel] = await Promise.all([
+            handpose.load(),
+            blazeface.load()
+        ]);
         isModelReady = true;
         
         detectionStatus.textContent = '✓ Ready to play!';
@@ -75,18 +107,26 @@ async function detectHands() {
     if (!isModelReady) return;
     
     try {
-        const predictions = await model.estimateHands(webcam);
+        const [handPredictions, facePredictions] = await Promise.all([
+            model.estimateHands(webcam),
+            faceModel.estimateFaces(webcam, false)
+        ]);
         
         // Clear canvas
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         
-        if (predictions.length > 0) {
+        // Draw monkey face over user's face
+        if (facePredictions.length > 0) {
+            drawMonkeyFace(facePredictions[0]);
+        }
+        
+        if (handPredictions.length > 0) {
             // Draw hand keypoints
-            drawHand(predictions[0]);
+            drawHand(handPredictions[0]);
             
             // Detect gesture when not playing
             if (!isPlaying) {
-                const gesture = detectGesture(predictions[0]);
+                const gesture = detectGesture(handPredictions[0]);
                 if (gesture) {
                     gestureDisplay.textContent = `${emojis[gesture]} ${gesture.toUpperCase()}`;
                 } else {
@@ -103,6 +143,22 @@ async function detectHands() {
     
     // Continue detection
     requestAnimationFrame(detectHands);
+}
+
+// Draw monkey face over user's face
+function drawMonkeyFace(face) {
+    const start = face.topLeft;
+    const end = face.bottomRight;
+    const faceWidth = end[0] - start[0];
+    const faceHeight = end[1] - start[1];
+    
+    // Make monkey face slightly larger than detected face
+    const monkeyWidth = faceWidth * 1.6;
+    const monkeyHeight = faceHeight * 1.6;
+    const monkeyX = start[0] - (monkeyWidth - faceWidth) / 2;
+    const monkeyY = start[1] - (monkeyHeight - faceHeight) / 2;
+    
+    ctx.drawImage(monkeyImage, monkeyX, monkeyY, monkeyWidth, monkeyHeight);
 }
 
 // Draw hand keypoints and connections
