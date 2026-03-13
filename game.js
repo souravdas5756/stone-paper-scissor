@@ -5,32 +5,52 @@ let isModelReady = false;
 let isPlaying = false;
 let playerScore = 0;
 let computerScore = 0;
-const monkeyImage = new Image();
-monkeyImage.src = 'data:image/svg+xml;base64,' + btoa(`
+const batmanImage = new Image();
+batmanImage.src = 'data:image/svg+xml;base64,' + btoa(`
 <svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
-  <!-- Monkey face -->
-  <circle cx="100" cy="100" r="90" fill="#8B4513"/>
-  <!-- Face area -->
-  <ellipse cx="100" cy="110" rx="70" ry="75" fill="#D2691E"/>
-  <!-- Eyes -->
-  <ellipse cx="70" cy="90" rx="20" ry="25" fill="#FFE4B5"/>
-  <ellipse cx="130" cy="90" rx="20" ry="25" fill="#FFE4B5"/>
-  <circle cx="70" cy="95" r="10" fill="#000"/>
-  <circle cx="130" cy="95" r="10" fill="#000"/>
-  <circle cx="73" cy="92" r="4" fill="#FFF"/>
-  <circle cx="133" cy="92" r="4" fill="#FFF"/>
-  <!-- Nose -->
-  <ellipse cx="100" cy="115" rx="15" ry="12" fill="#8B4513"/>
-  <circle cx="95" cy="113" r="4" fill="#000"/>
-  <circle cx="105" cy="113" r="4" fill="#000"/>
-  <!-- Mouth -->
-  <path d="M 70 130 Q 100 145 130 130" stroke="#000" stroke-width="3" fill="none"/>
-  <ellipse cx="100" cy="140" rx="25" ry="15" fill="#FF69B4"/>
-  <!-- Ears -->
-  <circle cx="30" cy="80" r="25" fill="#8B4513"/>
-  <circle cx="170" cy="80" r="25" fill="#8B4513"/>
-  <circle cx="30" cy="80" r="15" fill="#FFE4B5"/>
-  <circle cx="170" cy="80" r="15" fill="#FFE4B5"/>
+  <!-- Batman Mask -->
+  <!-- Head/Cowl base -->
+  <ellipse cx="100" cy="110" rx="85" ry="95" fill="#2C2C2C"/>
+  
+  <!-- Bat ears -->
+  <polygon points="40,70 55,30 65,75" fill="#1A1A1A"/>
+  <polygon points="160,70 145,30 135,75" fill="#1A1A1A"/>
+  
+  <!-- Face opening (skin tone) -->
+  <path d="M 60 100 Q 100 90 140 100 L 140 130 Q 100 140 60 130 Z" fill="#FFD7B5"/>
+  
+  <!-- Eye holes (white) -->
+  <ellipse cx="75" cy="105" rx="18" ry="22" fill="#FFFFFF"/>
+  <ellipse cx="125" cy="105" rx="18" ry="22" fill="#FFFFFF"/>
+  
+  <!-- Eyes (intimidating) -->
+  <ellipse cx="75" cy="107" rx="12" ry="16" fill="#000000"/>
+  <ellipse cx="125" cy="107" rx="12" ry="16" fill="#000000"/>
+  
+  <!-- Eye highlights -->
+  <ellipse cx="73" cy="103" rx="4" ry="5" fill="#4A90E2" opacity="0.8"/>
+  <ellipse cx="123" cy="103" rx="4" ry="5" fill="#4A90E2" opacity="0.8"/>
+  
+  <!-- Nose bridge -->
+  <rect x="97" y="110" width="6" height="15" fill="#E6B89C"/>
+  
+  <!-- Mouth opening -->
+  <path d="M 80 130 Q 100 135 120 130" stroke="#8B4513" stroke-width="2" fill="none"/>
+  
+  <!-- Jaw line shadow -->
+  <ellipse cx="100" cy="135" rx="25" ry="8" fill="#D4A574" opacity="0.5"/>
+  
+  <!-- Cowl details -->
+  <path d="M 50 95 Q 45 110 50 125" stroke="#000000" stroke-width="2" fill="none" opacity="0.5"/>
+  <path d="M 150 95 Q 155 110 150 125" stroke="#000000" stroke-width="2" fill="none" opacity="0.5"/>
+  
+  <!-- Neck/Cape -->
+  <rect x="75" y="170" width="50" height="30" fill="#1A1A1A"/>
+  <polygon points="75,170 50,200 75,200" fill="#000000"/>
+  <polygon points="125,170 150,200 125,200" fill="#000000"/>
+  
+  <!-- Bat symbol hint on forehead -->
+  <path d="M 100 75 L 90 85 L 95 85 L 100 80 L 105 85 L 110 85 Z" fill="#1A1A1A"/>
 </svg>
 `);
 
@@ -115,9 +135,9 @@ async function detectHands() {
         // Clear canvas
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         
-        // Draw monkey face over user's face
+        // Draw Batman face over user's face
         if (facePredictions.length > 0) {
-            drawMonkeyFace(facePredictions[0]);
+            drawBatmanFace(facePredictions[0]);
         }
         
         if (handPredictions.length > 0) {
@@ -145,20 +165,20 @@ async function detectHands() {
     requestAnimationFrame(detectHands);
 }
 
-// Draw monkey face over user's face
-function drawMonkeyFace(face) {
+// Draw Batman face over user's face
+function drawBatmanFace(face) {
     const start = face.topLeft;
     const end = face.bottomRight;
     const faceWidth = end[0] - start[0];
     const faceHeight = end[1] - start[1];
     
-    // Make monkey face slightly larger than detected face
-    const monkeyWidth = faceWidth * 1.6;
-    const monkeyHeight = faceHeight * 1.6;
-    const monkeyX = start[0] - (monkeyWidth - faceWidth) / 2;
-    const monkeyY = start[1] - (monkeyHeight - faceHeight) / 2;
+    // Make Batman mask slightly larger than detected face
+    const batmanWidth = faceWidth * 1.6;
+    const batmanHeight = faceHeight * 1.6;
+    const batmanX = start[0] - (batmanWidth - faceWidth) / 2;
+    const batmanY = start[1] - (batmanHeight - faceHeight) / 2;
     
-    ctx.drawImage(monkeyImage, monkeyX, monkeyY, monkeyWidth, monkeyHeight);
+    ctx.drawImage(batmanImage, batmanX, batmanY, batmanWidth, batmanHeight);
 }
 
 // Draw hand keypoints and connections
